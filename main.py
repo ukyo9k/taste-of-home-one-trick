@@ -20,23 +20,42 @@ import os
 
 LINE = (
     "Mum's ayam goreng lengkuas: she fries the spiced galangal crumbs "
-    "separately and showers them over steaming, crackling chicken, so "
-    "every bite crunches like the pan bits we kids used to fight over."
+    "separately, then showers them over steaming, crackling chicken, so "
+    "every bite crunches like the pan bits we kids used to squabble over."
 )
 
-# Exact character count of LINE, checked on every run.
-EXPECTED_CHARS = 195
+# Exact character count of LINE, checked on every run. The wording
+# uses the full 200-character allowance: "then" makes the two-stage
+# trick read as a sequence, and "squabble" is the warmer, funnier
+# verb for siblings over the last crispy bits.
+EXPECTED_CHARS = 200
 
 
 def verify(text):
-    """Check the entry is exactly the intended single line."""
+    """Check the entry is exactly the intended single line.
+
+    Beyond identity with LINE, this pins down the competition's shape
+    rules independently -- one line, 1-200 characters, no stray
+    whitespace -- so a future edit to LINE itself still has to pass
+    the format, and pins down the content beats (dish, trick, family)
+    so a wording tweak cannot quietly drop one of them.
+    """
     assert text == LINE, "entry text drifted from the intended line"
     assert len(text) == EXPECTED_CHARS, len(text)
     assert 1 <= len(text) <= 200, len(text)
-    assert "\n" not in text and "\r" not in text, "must be one line"
+    # Single line: no newline, carriage return, or tab anywhere.
+    assert not any(c in text for c in "\n\r\t"), "must be one line"
+    # No leading/trailing spaces and no doubled internal spaces.
     assert text == text.strip(), "leading/trailing whitespace"
+    assert not text.endswith(" "), "trailing space"
     assert "  " not in text, "double space"
+    assert text.isprintable(), "non-printable character"
     assert text.endswith("."), "ends with a full stop"
+    # The three beats must survive any wording change: the dish, the
+    # separate-frying trick, and the family memory.
+    lowered = text.lower()
+    for beat in ("ayam goreng lengkuas", "galangal", "separately", "kids"):
+        assert beat in lowered, f"missing beat: {beat}"
     return text
 
 
